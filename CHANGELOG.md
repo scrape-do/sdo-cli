@@ -7,6 +7,18 @@ Before 1.0, a minor version may contain breaking changes; each is marked **Break
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-11-30
+
+A routine dependency refresh, not a security fix: the CLI's own code is
+unchanged.
+
+### Changed
+
+- Built on `sdo-go` v0.2.2.
+- Dependencies: `github.com/andybalholm/brotli` v1.3.0 (from v1.2.8),
+  `golang.org/x/term` v0.48.0 (from v0.47.0), `golang.org/x/text` v0.44.0
+  (from v0.43.0) and `golang.org/x/sys` v0.50.0 (from v0.49.0).
+
 ## [0.3.1] - 2026-11-15
 
 ### Added
@@ -204,7 +216,8 @@ The first release of `sdo`, the Scrape.do CLI, built on the `sdo-go` SDK.
   after approval, for tags on `main`, with SPDX SBOMs, cosign-signed checksums,
   `NOTICE` and the third-party license texts (`THIRD_PARTY_LICENSES.txt`).
 
-[Unreleased]: https://github.com/scrape-do/sdo-cli/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/scrape-do/sdo-cli/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/scrape-do/sdo-cli/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/scrape-do/sdo-cli/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/scrape-do/sdo-cli/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/scrape-do/sdo-cli/compare/v0.1.0...v0.2.0
