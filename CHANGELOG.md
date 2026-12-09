@@ -7,6 +7,8 @@ Before 1.0, a minor version may contain breaking changes; each is marked **Break
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09
+
 ### Added
 
 - A release notice. After `sdo scrape`, `sdo plugin`, an `sdo jobs`
@@ -234,7 +236,8 @@ The first release of `sdo`, the Scrape.do CLI, built on the `sdo-go` SDK.
   after approval, for tags on `main`, with SPDX SBOMs, cosign-signed checksums,
   `NOTICE` and the third-party license texts (`THIRD_PARTY_LICENSES.txt`).
 
-[Unreleased]: https://github.com/scrape-do/sdo-cli/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/scrape-do/sdo-cli/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/scrape-do/sdo-cli/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/scrape-do/sdo-cli/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/scrape-do/sdo-cli/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/scrape-do/sdo-cli/compare/v0.2.0...v0.3.0
