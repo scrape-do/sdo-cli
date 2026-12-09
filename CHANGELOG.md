@@ -7,6 +7,24 @@ Before 1.0, a minor version may contain breaking changes; each is marked **Break
 
 ## [Unreleased]
 
+### Added
+
+- A release notice. After `sdo scrape`, `sdo plugin`, an `sdo jobs`
+  subcommand, `sdo account` or `sdo usage` has succeeded, `sdo` prints two
+  lines on stderr when a newer release exists: both versions, then
+  `brew upgrade scrape-do/tap/sdo` or `scoop update sdo` when the binary was
+  installed by Homebrew or Scoop, otherwise the release page. To know, it
+  sends the request `sdo version --check` sends (anonymous, to
+  `api.github.com`, never with the token) at most once every 24 hours, in the
+  background, and a command never waits for it. The time of the last request
+  and the latest release tag are cached in `sdo/update-check.json` under the
+  user cache directory. `SDO_NO_UPDATE_CHECK=1` turns it off; it is also off
+  when `CI` is set, when stderr is not a terminal, for `sdo mcp serve`,
+  `sdo auth`, `sdo version`, `sdo help` and `sdo completion`, and in a binary
+  built from a source tree. Stdout and exit codes do not change. This replaces
+  the earlier promise that nothing checks for updates without
+  `sdo version --check`; SECURITY.md states exactly what is sent.
+
 ## [0.3.2] - 2026-11-30
 
 A routine dependency refresh, not a security fix: the CLI's own code is

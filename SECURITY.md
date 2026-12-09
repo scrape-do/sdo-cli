@@ -12,7 +12,7 @@ Security fixes land on the latest released minor version. We recommend always ru
 | Latest minor release | Yes |
 | Older releases | No — please upgrade |
 
-Upgrade with `brew upgrade sdo`, `scoop update sdo` or `go install github.com/scrape-do/sdo-cli/cmd/sdo@latest`, or download the latest release; `sdo version --check` says whether a newer one exists.
+Upgrade with `brew upgrade sdo`, `scoop update sdo` or `go install github.com/scrape-do/sdo-cli/cmd/sdo@latest`, or download the latest release. `sdo` tells you after a command when a newer one exists, and `sdo version --check` asks on demand (see [Privacy and Telemetry](#privacy-and-telemetry)).
 
 ## Reporting a Vulnerability
 
@@ -74,7 +74,7 @@ We coordinate disclosure through GitHub's advisory system:
 - **HTTPS only.** The token is sent only to the configured Scrape.do API base (default `https://api.scrape.do` and `https://q.scrape.do`; override with `SDO_BASE_URL` / `SDO_ASYNC_BASE_URL`). A plain-`http` base is refused unless its host is `localhost`, `127.0.0.1` or `::1`, or you pass `--insecure-http` — which sends the token in cleartext. Redirects are never followed, so a `3xx` cannot carry the token elsewhere.
 - **Redaction.** The CLI's own messages — errors and the metadata lines on stderr — have the token (literally and percent-encoded) and credential-shaped values (`token=…`, `api_key=…`, `"access_token": "…"`, `X-Token: …`) replaced with `***`. Data you asked for — page content (`sdo scrape`, `sdo jobs result`), raw plugin bodies, and the JSON output of `sdo plugin`, `sdo jobs …` and `sdo account` — is written as delivered, except that the token itself (8 characters or longer, literally and percent-encoded, in JSON keys and values alike) is masked: a credential-shaped string that belongs to the data, such as a `?token=` link on a scraped page, is left alone.
 - **Token hygiene.** Surrounding whitespace is trimmed from every token source; a token with whitespace, control or non-ASCII characters inside is refused before any request, with an error naming its source.
-- The token is never logged. The only file it is written to is the config file above, and only by `sdo auth login`. The only other files `sdo` writes are the ones you name with `sdo scrape --output-file`, written with mode `0600` through a temporary file renamed over the target (an existing file is replaced, not reused with its old mode); a symlink or non-regular file at that path is refused.
+- The token is never logged. The only file it is written to is the config file above, and only by `sdo auth login`. The only other files `sdo` writes are the ones you name with `sdo scrape --output-file`, written with mode `0600` through a temporary file renamed over the target (an existing file is replaced, not reused with its old mode); a symlink or non-regular file at that path is refused. The one file `sdo` writes on its own is the release notice's cache (see [Privacy and Telemetry](#privacy-and-telemetry)), which holds a time and a release tag.
 - **Terminal output.** Control characters (C0 except newline and tab, DEL, C1, and invalid UTF-8 bytes) in API- or target-supplied text printed to stderr are escaped. A body with NUL or ESC bytes is not written to a terminal unless you pass `--raw`.
 
 Treat your token like a password. Rotate it immediately if you believe it has been exposed; rotation is done from your Scrape.do dashboard and invalidates the old token.
@@ -85,7 +85,7 @@ Treat your token like a password. Rotate it immediately if you believe it has be
 
 Design properties that bound this risk:
 
-- **Explicit tool calls only.** The server performs an action *only* in response to a structured MCP tool invocation from the connected host. It does not poll or schedule background work.
+- **Explicit tool calls only.** The server performs an action *only* in response to a structured MCP tool invocation from the connected host. It does not poll or schedule background work, and it never asks whether a newer release exists: `sdo mcp serve` contacts nothing but the Scrape.do API.
 - **Untrusted content is fenced.** Scraped pages, plugin output and error text written by the gateway or the target are returned between `--- BEGIN UNTRUSTED CONTENT <nonce> ---` and `--- END UNTRUSTED CONTENT <nonce> ---` lines. The nonce is random per response and is the primary control: a page cannot know it, so it cannot print the real closing line and continue in the server's voice. As a second layer, marker look-alikes inside the content are neutralized — any "untrusted content" phrase and any line shaped like a marker line (three or more dashes, then BEGIN or END) — after folding Unicode tricks away: compatibility forms (NFKC), zero-width and other format characters, combining marks, no-break and other Unicode spaces and dashes, and Cyrillic, Greek and other letters that imitate Latin ones. Server metadata (status, cost when known, URL) is a separate content item, and binary responses (images, PDFs) are described, not returned. This makes the trust boundary visible to the model; it does not make a model immune to instructions in page text.
 - **Bounded output.** Each tool result carries at most 128 KiB of outside text; truncation is stated outside the fenced block.
 - **Token stays server-side.** The token is read by the `sdo` process (same precedence as the CLI) and held only there. It is **not** a tool argument, and every tool result — success or error — passes through the same redaction as CLI output before it reaches the host, so a gateway or plugin that echoes the token cannot hand it to the model.
@@ -98,9 +98,24 @@ Only connect the bundled MCP server to MCP hosts you trust, and scope the token 
 
 ## Privacy and Telemetry
 
-**`sdo` collects no telemetry and never checks for updates on its own.** There is no analytics, no usage reporting, no crash phone-home, and no background network activity. The only outbound traffic is the API requests you explicitly make to Scrape.do, identified by the `User-Agent` header `sdo-cli/<version>` and nothing else (no OS, no runtime version), plus the one exception below. This holds for both the CLI and the bundled MCP server.
+**`sdo` collects no telemetry.** There is no analytics, no usage reporting and no crash phone-home. The only outbound traffic is the API requests you explicitly make to Scrape.do, identified by the `User-Agent` header `sdo-cli/<version>` and nothing else (no OS, no runtime version), plus the one exception below: a question to GitHub about the latest release. The bundled MCP server has no exception: `sdo mcp serve` contacts nothing but the Scrape.do API.
 
-The one exception is `sdo version --check`, and only when you run it: it sends a single anonymous `GET https://api.github.com/repos/scrape-do/sdo-cli/releases/latest` carrying no token or credential of any kind (the Scrape.do token is not even read) and nothing identifying beyond the same `User-Agent` header. It does not follow redirects, gives up after 5 seconds, reads at most 64 KiB, and prints only a release tag that matches `vMAJOR.MINOR.PATCH`, never other text from the response. No automatic, startup, periodic or background check exists, and no setting or environment variable enables one.
+The exception is a single anonymous `GET https://api.github.com/repos/scrape-do/sdo-cli/releases/latest`. It carries no token or credential of any kind (the Scrape.do token is not even read), no query and no body, and nothing identifying beyond the same `User-Agent` header; GitHub sees your IP address, as any server you connect to does. It does not follow redirects, gives up after 5 seconds, reads at most 64 KiB, and takes one thing from the response, a release tag that matches `vMAJOR.MINOR.PATCH`: no other text from it is printed, stored or logged. Two things send this request, and nothing else does:
+
+- **`sdo version --check`**, once each time you run it. It does not read or write the cache described below, and the settings below do not affect it.
+- **The release notice.** After `sdo scrape`, `sdo plugin`, an `sdo jobs` subcommand, `sdo account` or `sdo usage` has succeeded, `sdo` prints two lines on stderr when a release newer than the one you run exists. To know, it sends the request above at most once every 24 hours, in the background while one of those commands runs. The command never waits for it: when the command ends first, the request is abandoned.
+
+  Before it sends the request, `sdo` records the attempt in `<user cache dir>/sdo/update-check.json` (`$XDG_CACHE_HOME` or `~/.cache` on Linux, `~/Library/Caches` on macOS, `%LocalAppData%` on Windows). An attempt that failed or was abandoned is therefore not repeated within 24 hours either, and when the file cannot be written nothing is sent. Only commands started at the same moment, before the first has recorded its attempt, can each send one. The file holds the time of the last attempt and the latest release tag, and nothing else. Its directory is created with mode `0700`; the file is written with mode `0600` to a temporary file that is renamed over it, so a symlink at that path is replaced, not written through. A cache file that cannot be read, is not a regular file, or does not hold what `sdo` writes is treated as missing, never as an error.
+
+  The release notice is off entirely (nothing sent, nothing written, nothing printed) when any of these holds:
+
+  - `SDO_NO_UPDATE_CHECK` is set to anything but the empty string, e.g. `SDO_NO_UPDATE_CHECK=1`;
+  - the `CI` environment variable is set;
+  - stderr is not a terminal, as when it is piped or redirected;
+  - the command is any other one: `sdo mcp serve`, `sdo auth`, `sdo version`, `sdo help`, `sdo completion` and the shell's completion requests, or a command line that was refused;
+  - the binary is not a release build: built from a source tree, rather than taken from a release archive (which Homebrew and Scoop install) or installed with `go install github.com/scrape-do/sdo-cli/cmd/sdo@latest` (or `@vX.Y.Z`).
+
+  The notice follows only a command that succeeded. It never changes a command's stdout or its exit code, and it prints no text from the network or from the cache file: only the version built into the binary and the validated tag.
 
 ## Supply-Chain Integrity
 
