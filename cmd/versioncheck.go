@@ -18,9 +18,11 @@ import (
 	"github.com/scrape-do/sdo-cli/internal/version"
 )
 
-// `sdo version --check` is the CLI's only request to anything but Scrape.do,
-// and it runs only when asked: the no-telemetry promise (SECURITY.md) allows
-// this one on-demand question and nothing automatic.
+// The latest-release lookup is the CLI's only request to anything but
+// Scrape.do. Two things send it, and both go through latestRelease:
+// `sdo version --check`, when asked, and the automatic release notice
+// (updatecheck.go), at most once in 24 hours. SECURITY.md states what it
+// carries; nothing else may be added to it.
 
 // defaultGitHubAPI is where the check asks. It is a package variable rather
 // than an environment variable so tests can point it at their own server
@@ -40,6 +42,17 @@ const maxReleaseBody = 64 << 10
 // API's "latest" never names a pre-release, so a tag of any other shape means
 // the answer cannot be trusted and is not echoed.
 var releaseTag = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)
+
+// parseReleaseTag accepts the tag of a final release, vMAJOR.MINOR.PATCH, and
+// nothing else: no pre-release, no leading zeros, no number too large. It is
+// the one gate for a tag from outside, whether GitHub sent it or the release
+// notice's cache file held it.
+func parseReleaseTag(tag string) (semver, bool) {
+	if !releaseTag.MatchString(tag) {
+		return semver{}, false
+	}
+	return parseVersion(tag[1:])
+}
 
 var (
 	errRedirect      = errors.New("GitHub answered with a redirect, which is not followed")
@@ -89,11 +102,8 @@ func latestRelease(ctx context.Context) (semver, error) {
 	if json.Unmarshal(body, &release) != nil {
 		return semver{}, errNotARelease
 	}
-	if !releaseTag.MatchString(release.TagName) {
-		return semver{}, errUnknownLatest
-	}
-	v, ok := parseVersion(release.TagName[1:])
-	if !ok { // leading zeros, or a number too large
+	v, ok := parseReleaseTag(release.TagName)
+	if !ok {
 		return semver{}, errUnknownLatest
 	}
 	return v, nil

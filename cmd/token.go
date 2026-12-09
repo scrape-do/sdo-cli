@@ -144,7 +144,8 @@ func writeTokenToConfigFile(token string) (string, error) {
 }
 
 // writeFileAtomic writes data to a 0600 temporary file next to path and
-// renames it over path. It serves the config file and --output-file.
+// renames it over path. It serves the config file, --output-file and the
+// release notice's cache.
 func writeFileAtomic(path string, data []byte) error {
 	f, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+"-*.tmp")
 	if err != nil {

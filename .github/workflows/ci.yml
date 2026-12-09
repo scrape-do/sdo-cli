@@ -83,6 +83,7 @@ jobs:
           SDO_ASYNC_BASE_URL: http://hostile.invalid
           SDO_TIMEOUT: abc
           SDO_CONFIG_FILE: /nonexistent/sdo/config.json
+          SDO_NO_UPDATE_CHECK: "1"
         run: go test ./...
       - name: Coverage floor (99%)
         run: |

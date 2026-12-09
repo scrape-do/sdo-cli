@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -57,10 +58,22 @@ type app struct {
 
 	isTerminal   func(fd int) bool
 	readPassword func(fd int) ([]byte, error)
+
+	// What the release notice (updatecheck.go) needs to know about this
+	// binary and this user.
+	buildVersion string                 // the module version stamped into the binary
+	userCacheDir func() (string, error) // where the notice's cache lives
+	executable   func() (string, error) // the path of the binary
 }
 
 func newApp() *app {
-	return &app{isTerminal: term.IsTerminal, readPassword: term.ReadPassword}
+	return &app{
+		isTerminal:   term.IsTerminal,
+		readPassword: term.ReadPassword,
+		buildVersion: moduleVersion(debug.ReadBuildInfo()),
+		userCacheDir: os.UserCacheDir,
+		executable:   os.Executable,
+	}
 }
 
 // NewRootCommand returns the sdo command tree, for tools that inspect it
@@ -144,8 +157,19 @@ func (a *app) run(args []string, stdin io.Reader, stdout, stderr io.Writer) int 
 	root.SetIn(stdin)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
+	// The release notice (updatecheck.go) starts when a command is about to
+	// run, its arguments accepted, and ends here whatever the outcome. It is
+	// printed after a command that succeeded, and changes neither stdout nor
+	// the exit code. (Cobra runs the nearest PersistentPreRun only: no
+	// command may define one of its own.)
+	var check *updateCheck
+	root.PersistentPreRun = func(cmd *cobra.Command, _ []string) { check = a.startUpdateCheck(cmd, stderr) }
 	cmd, err := root.ExecuteC()
+	latest, newer := check.finish()
 	if err == nil {
+		if newer {
+			io.WriteString(stderr, releaseNotice(check.current, latest, a.executablePath()))
+		}
 		return exitOK
 	}
 	fmt.Fprintf(stderr, "sdo: %s\n", terminalSafe(a.describe(err)))

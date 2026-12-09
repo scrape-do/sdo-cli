@@ -6,7 +6,9 @@
 The official command-line client for the [Scrape.do](https://scrape.do) web
 scraping API: a single static binary to scrape the web, call plugins, run async
 jobs, and serve MCP. Built on the [`sdo-go`](https://github.com/scrape-do/sdo-go) SDK.
-No telemetry, no automatic update check, no UI.
+No telemetry and no UI. Apart from the Scrape.do API it contacts only GitHub,
+to ask whether a newer release exists (see
+[Checking for updates](#checking-for-updates)).
 
 ## Install
 
@@ -55,22 +57,45 @@ go install github.com/scrape-do/sdo-cli/cmd/sdo@latest   # installs a binary nam
 
 ### Checking for updates
 
-`sdo version --check` prints the versions as `sdo version` does, then asks
-GitHub whether a newer release exists:
+When a newer release exists, `sdo` says so on stderr after a command, with the
+upgrade command when Homebrew or Scoop installed it and the release page
+otherwise:
+
+```text
+A new release of sdo is available: 0.3.2 → 0.4.0
+To upgrade, run: brew upgrade scrape-do/tap/sdo
+```
+
+To know, it asks GitHub at most once every 24 hours: one anonymous request to
+`https://api.github.com/repos/scrape-do/sdo-cli/releases/latest`, identified
+only by the `User-Agent` header `sdo-cli/<version>`; your Scrape.do token is
+never read or sent. The request runs in the background while a command that
+calls the Scrape.do API runs (`scrape`, `plugin`, `jobs`, `account`, `usage`),
+and the command never waits for it: one that ends first abandons the request,
+and a request that failed or was abandoned is not repeated for 24 hours
+either. The time of the last request and the latest release tag are cached in
+`sdo/update-check.json` under your user cache directory (`~/.cache` or
+`$XDG_CACHE_HOME` on Linux, `~/Library/Caches` on macOS, `%LocalAppData%` on
+Windows). Set `SDO_NO_UPDATE_CHECK=1` to turn all of this off. It is also off,
+with no request and no notice, when the `CI` environment variable is set, when
+stderr is not a terminal (piped or redirected), for `sdo mcp serve`,
+`sdo auth`, `sdo version`, `sdo help` and `sdo completion`, and in a binary
+built from a source tree rather than installed from a release. The notice
+follows only a command that succeeded, and changes neither its stdout nor its
+exit code.
+
+`sdo version --check` asks on demand, whatever the settings above. It prints
+the versions as `sdo version` does, then sends the same request, without
+reading or writing the cache:
 
 ```bash
 sdo version --check
 ```
 
-It sends one anonymous request to
-`https://api.github.com/repos/scrape-do/sdo-cli/releases/latest`, identified
-only by the `User-Agent` header `sdo-cli/<version>`; your Scrape.do token is
-never read or sent. It is the only command that contacts anything other than
-Scrape.do, and it never runs on its own: there is no background, startup or
-periodic check. When a newer release exists it prints the upgrade commands and
-the release page, and still exits `0`. When the check itself fails (no network,
-a timeout after 5 seconds, GitHub's limit for anonymous requests) the versions
-are still printed and it exits `1` with the reason on stderr.
+When a newer release exists it prints the upgrade commands and the release
+page, and still exits `0`. When the check itself fails (no network, a timeout
+after 5 seconds, GitHub's limit for anonymous requests) the versions are still
+printed and it exits `1` with the reason on stderr.
 
 ### Build from source
 
@@ -198,6 +223,7 @@ characters is refused with an error naming where it came from.
 | `SDO_BASE_URL` | sync API base (default `https://api.scrape.do`) |
 | `SDO_ASYNC_BASE_URL` | async job API base (default `https://q.scrape.do`) |
 | `SDO_TIMEOUT` | client per-attempt timeout in seconds, a positive number (default 70); `--client-timeout` wins |
+| `SDO_NO_UPDATE_CHECK` | set to anything but the empty string to turn off the release notice and its request to GitHub (see [Checking for updates](#checking-for-updates)) |
 
 The base URLs must be `https`. Plain `http` is accepted for `localhost`,
 `127.0.0.1` and `::1`, or anywhere with `--insecure-http`, which sends the token
@@ -316,9 +342,12 @@ gateway reported a cost for an error, the message ends with it (`cost=0`).
   temporary file in the same directory renamed over the target, so an existing
   file is replaced by a `0600` one. A path that is a symlink or not a regular
   file is refused.
+- The release notice's cache, `sdo/update-check.json` under your user cache
+  directory (mode `0600`, in a `0700` directory): the time of the last check
+  and the latest release tag, and nothing else. It is not written when the
+  notice is off (see [Checking for updates](#checking-for-updates)).
 
-Nothing else: no cache, no logs, no history. Everything else goes to stdout
-and stderr.
+Nothing else: no logs, no history. Everything else goes to stdout and stderr.
 
 ## Terminal safety
 

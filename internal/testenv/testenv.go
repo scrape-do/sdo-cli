@@ -7,8 +7,11 @@ package testenv
 
 import "os"
 
-// Vars are the environment variables the CLI and the SDK read.
-var Vars = []string{"SDO_TOKEN", "SDO_BASE_URL", "SDO_ASYNC_BASE_URL", "SDO_TIMEOUT", "SDO_CONFIG_FILE"}
+// Vars are the environment variables the CLI and the SDK read. The last two
+// switch the CLI's release notice off: CI is set on every CI runner, where
+// the tests of the notice must still see it work.
+var Vars = []string{"SDO_TOKEN", "SDO_BASE_URL", "SDO_ASYNC_BASE_URL", "SDO_TIMEOUT", "SDO_CONFIG_FILE",
+	"SDO_NO_UPDATE_CHECK", "CI"}
 
 // Clear unsets every variable in Vars. Call it from TestMain, before m.Run.
 func Clear() {
