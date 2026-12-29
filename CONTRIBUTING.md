@@ -35,7 +35,7 @@ Never commit a real token. Tests use a stub token against an `httptest` server; 
 
 ## Prerequisites
 
-- **Go 1.26.9 or newer** (`go version` to check; `go.mod` declares `go 1.26.9`; CI also runs the current release, and releases are built with it).
+- **Go 1.26.12 or newer** (`go version` to check; `go.mod` declares `go 1.26.12`; CI also runs the current release, and releases are built with it).
 - `git` with your `user.name` and `user.email` configured (required for sign-off).
 - Nothing else: `go.mod` pins the [`sdo-go`](https://github.com/scrape-do/sdo-go) SDK to a released version, which `go` fetches from the module proxy. A local SDK checkout is only needed to work against unreleased SDK changes (below).
 

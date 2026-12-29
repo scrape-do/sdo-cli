@@ -16,6 +16,15 @@ Before 1.0, a minor version may contain breaking changes; each is marked **Break
   method) and `async_job_cancel` are destructive, and `async_job_cancel` is
   idempotent.
 
+### Security
+
+- Building from source requires Go 1.26.12 or newer (from 1.26.9). The 1.26.9
+  standard library has five vulnerabilities that govulncheck finds reachable
+  from `sdo`: four in `net/http` (GO-2026-6859, GO-2026-7049, GO-2026-7051,
+  GO-2026-7052) and one in `crypto/x509` (GO-2026-6809). Release binaries are
+  built with Go 1.27.5 or newer, which also fixes GO-2026-7038 in
+  `encoding/json`.
+
 ## [0.4.0] - 2026-12-09
 
 ### Added

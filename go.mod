@@ -1,6 +1,6 @@
 module github.com/scrape-do/sdo-cli
 
-go 1.26.9
+go 1.26.12
 
 require (
 	github.com/scrape-do/sdo-go v0.2.2
