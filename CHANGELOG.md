@@ -7,6 +7,8 @@ Before 1.0, a minor version may contain breaking changes; each is marked **Break
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
 ### Added
 
 - `sdo mcp serve`: every tool in `tools/list` carries a `title` and MCP tool
@@ -25,6 +27,13 @@ Before 1.0, a minor version may contain breaking changes; each is marked **Break
   built with the newest Go 1.27 patch release. The v0.4.0 binaries were
   already built with Go 1.27.5, which fixes all five and GO-2026-7038 in
   `encoding/json` (a Go 1.27-only issue), so they are not affected.
+
+### Changed
+
+- Dependencies: `github.com/scrape-do/sdo-go` v0.2.3 (from v0.2.2; v0.2.3 also
+  requires Go 1.26.12), `golang.org/x/text` v0.45.0 (from v0.44.0),
+  `golang.org/x/term` v0.49.0 (from v0.48.0) and `golang.org/x/sys` v0.51.0
+  (from v0.50.0).
 
 ## [0.4.0] - 2026-12-09
 
@@ -255,7 +264,8 @@ The first release of `sdo`, the Scrape.do CLI, built on the `sdo-go` SDK.
   after approval, for tags on `main`, with SPDX SBOMs, cosign-signed checksums,
   `NOTICE` and the third-party license texts (`THIRD_PARTY_LICENSES.txt`).
 
-[Unreleased]: https://github.com/scrape-do/sdo-cli/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/scrape-do/sdo-cli/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/scrape-do/sdo-cli/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/scrape-do/sdo-cli/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/scrape-do/sdo-cli/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/scrape-do/sdo-cli/compare/v0.3.0...v0.3.1
