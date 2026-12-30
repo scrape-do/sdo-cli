@@ -49,7 +49,7 @@ signature for it; see [SECURITY.md](SECURITY.md) for how to verify a download.
 Releases are built by GitHub Actions, signed, and published only after a
 maintainer approves; see [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
 
-With a Go toolchain (Go 1.26.9 or newer):
+With a Go toolchain (Go 1.26.12 or newer):
 
 ```bash
 go install github.com/scrape-do/sdo-cli/cmd/sdo@latest   # installs a binary named sdo
