@@ -30,9 +30,10 @@ Before 1.0, a minor version may contain breaking changes; each is marked **Break
 
 ### Changed
 
-- Dependencies: `github.com/scrape-do/sdo-go` v0.2.3 (from v0.2.2, which
-  also requires Go 1.26.12), `golang.org/x/text` v0.45.0, `golang.org/x/term`
-  v0.49.0 and `golang.org/x/sys` v0.51.0.
+- Dependencies: `github.com/scrape-do/sdo-go` v0.2.3 (from v0.2.2; v0.2.3 also
+  requires Go 1.26.12), `golang.org/x/text` v0.45.0 (from v0.44.0),
+  `golang.org/x/term` v0.49.0 (from v0.48.0) and `golang.org/x/sys` v0.51.0
+  (from v0.50.0).
 
 ## [0.4.0] - 2026-12-09
 

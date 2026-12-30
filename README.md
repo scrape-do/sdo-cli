@@ -62,7 +62,7 @@ upgrade command when Homebrew or Scoop installed it and the release page
 otherwise:
 
 ```text
-A new release of sdo is available: 0.3.2 → 0.4.0
+A new release of sdo is available: 0.4.0 → 0.5.0
 To upgrade, run: brew upgrade scrape-do/tap/sdo
 ```
 
