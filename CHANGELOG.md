@@ -22,8 +22,9 @@ Before 1.0, a minor version may contain breaking changes; each is marked **Break
   standard library has five vulnerabilities that govulncheck finds reachable
   from `sdo`: four in `net/http` (GO-2026-6859, GO-2026-7049, GO-2026-7051,
   GO-2026-7052) and one in `crypto/x509` (GO-2026-6809). Release binaries are
-  built with Go 1.27.5 or newer, which also fixes GO-2026-7038 in
-  `encoding/json`.
+  built with the newest Go 1.27 patch release. The v0.4.0 binaries were
+  already built with Go 1.27.5, which fixes all five and GO-2026-7038 in
+  `encoding/json` (a Go 1.27-only issue), so they are not affected.
 
 ## [0.4.0] - 2026-12-09
 
