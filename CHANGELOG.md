@@ -11,8 +11,8 @@ Before 1.0, a minor version may contain breaking changes; each is marked **Break
 
 The same code as 0.5.0. The v0.5.0 tag was pushed, but its release workflow
 stopped before publishing because the Windows runner images no longer ship
-`unzip`, so v0.5.0 has no GitHub Release, Homebrew or Scoop package. Install
-0.5.1 instead.
+`unzip`, so v0.5.0 has no GitHub Release, Homebrew or Scoop package. Its changes,
+listed under 0.5.0 below, ship in this release.
 
 ### Fixed
 
