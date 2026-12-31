@@ -7,6 +7,18 @@ Before 1.0, a minor version may contain breaking changes; each is marked **Break
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-31
+
+The same code as 0.5.0. The v0.5.0 tag was pushed, but its release workflow
+stopped before publishing because the Windows runner images no longer ship
+`unzip`, so v0.5.0 has no GitHub Release, Homebrew or Scoop package. Its changes,
+listed under 0.5.0 below, ship in this release.
+
+### Fixed
+
+- Release workflow: the Windows smoke test unpacks the zip archive with
+  Windows' own `tar` instead of `unzip`.
+
 ## [0.5.0] - 2026-12-30
 
 ### Added
@@ -264,7 +276,8 @@ The first release of `sdo`, the Scrape.do CLI, built on the `sdo-go` SDK.
   after approval, for tags on `main`, with SPDX SBOMs, cosign-signed checksums,
   `NOTICE` and the third-party license texts (`THIRD_PARTY_LICENSES.txt`).
 
-[Unreleased]: https://github.com/scrape-do/sdo-cli/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/scrape-do/sdo-cli/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/scrape-do/sdo-cli/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/scrape-do/sdo-cli/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/scrape-do/sdo-cli/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/scrape-do/sdo-cli/compare/v0.3.1...v0.3.2

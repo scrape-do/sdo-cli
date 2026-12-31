@@ -169,7 +169,9 @@ jobs:
           cd dist
           case "$ARCHIVE" in
             windows_*)
-              unzip -q "sdo_${version}_${ARCHIVE}.zip" -d unpacked
+              # The Windows runner images no longer ship unzip; Windows' own tar
+              # (bsdtar) reads zip archives on every supported image.
+              mkdir unpacked && "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf "sdo_${version}_${ARCHIVE}.zip" -C unpacked
               bin=unpacked/sdo.exe ;;
             *)
               mkdir unpacked && tar -xzf "sdo_${version}_${ARCHIVE}.tar.gz" -C unpacked
